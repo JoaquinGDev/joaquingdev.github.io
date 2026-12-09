@@ -2,21 +2,12 @@ document.addEventListener("DOMContentLoaded", () => {
   const htmlEl = document.documentElement;
   const themeBtn = document.getElementById("theme-toggle");
   const langBtn = document.getElementById("lang-toggle");
-
-  const LATAM_AND_SPAIN = new Set([
-    "AR", "BO", "BR", "CL", "CO", "CR", "CU", "DO", "EC", "SV",
-    "GT", "HN", "MX", "NI", "PA", "PY", "PE", "PR", "UY", "VE", "ES"
-  ]);
-
-  const CV_ES_URL = "assets/CV_Joaquin_Gonzalez.pdf";
-  const CV_EN_URL = "assets/CV_Joaquin_Gonzalez_EN.pdf";
-
-  const cvLinkEl = document.querySelector('a[href$=".pdf"]');
+  const cvPickerBtn = document.getElementById("cv-picker-btn");
+  const cvPickerMenu = document.getElementById("cv-picker-menu");
 
   const savedTheme = localStorage.getItem("joaco_theme") || "dark";
   const savedLang = localStorage.getItem("joaco_lang");
   let currentLang = savedLang === "es" || savedLang === "en" ? savedLang : "es";
-  let isOutsideLatamSpain = false;
 
   const translations = {
     es: {
@@ -28,6 +19,9 @@ document.addEventListener("DOMContentLoaded", () => {
       hero_role: "Desarrollador de Software y Web",
       btn_cv: "Descargar CV",
       btn_portfolio: "Portafolio",
+      cv_choose: "Elegí el idioma del CV:",
+      cv_es: "CV en Español",
+      cv_en: "CV en Inglés",
       about_title: "Sobre Mí",
       about_desc: "Soy Desarrollador de Software y Web (Full-Stack) con experiencia en aplicaciones de escritorio, desarrollo web y diseño de sistemas. Cuento con dominio de C, C++, C#, Python, JavaScript, Java y SQL, además de manejo de HTML/CSS, Node.js, Electron, modelos UML, documentación SRS y redes. Me apasiona crear soluciones de software eficientes, limpias, escalables y adaptadas a las necesidades reales de cada proyecto.",
       stack_title: "Tecnologías",
@@ -81,6 +75,9 @@ document.addEventListener("DOMContentLoaded", () => {
       hero_role: "Software and Web Developer",
       btn_cv: "Resume CV",
       btn_portfolio: "Portfolio",
+      cv_choose: "Choose CV language:",
+      cv_es: "Spanish CV",
+      cv_en: "English CV",
       about_title: "About Me",
       about_desc: "I am a Software and Web Developer (Full-Stack) with experience in desktop applications, web development, and systems design. Proficient in C, C++, C#, Python, JavaScript, Java, and SQL, alongside HTML/CSS, Node.js, Electron, UML models, SRS documentation, and networking. I am passionate about building efficient, clean, and scalable software solutions tailored to each project's real needs.",
       stack_title: "Tech Stack",
@@ -431,10 +428,30 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   };
 
-  function updateCvLink() {
-    if (!cvLinkEl) return;
-    const useEnglishCv = isOutsideLatamSpain || currentLang === "en";
-    cvLinkEl.setAttribute("href", useEnglishCv ? CV_EN_URL : CV_ES_URL);
+  function setCvMenuOpen(open) {
+    if (!cvPickerBtn || !cvPickerMenu) return;
+    cvPickerBtn.setAttribute("aria-expanded", String(open));
+    cvPickerMenu.setAttribute("aria-hidden", String(!open));
+    cvPickerMenu.classList.toggle("open", open);
+  }
+
+  if (cvPickerBtn && cvPickerMenu) {
+    cvPickerBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const isOpen = cvPickerMenu.classList.contains("open");
+      setCvMenuOpen(!isOpen);
+    });
+
+    cvPickerMenu.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (e.target.closest("a.cv-choice-link")) {
+        setCvMenuOpen(false);
+      }
+    });
+
+    document.addEventListener("click", () => {
+      setCvMenuOpen(false);
+    });
   }
 
   function applyTheme(theme) {
@@ -464,43 +481,6 @@ document.addEventListener("DOMContentLoaded", () => {
         el.setAttribute("placeholder", translations[lang][key]);
       }
     });
-
-    updateCvLink();
-  }
-
-  async function detectRegionAndInitialLang() {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 1200);
-
-    try {
-      const res = await fetch("https://ipapi.co/json/", { signal: controller.signal });
-      if (!res.ok) throw new Error("GeoIP failed");
-      const data = await res.json();
-      const country = (data.country_code || "").toUpperCase();
-
-      if (country) {
-        isOutsideLatamSpain = !LATAM_AND_SPAIN.has(country);
-        if (!savedLang) {
-          applyLanguage(isOutsideLatamSpain ? "en" : "es", false);
-        } else {
-          updateCvLink();
-        }
-        return;
-      }
-    } catch (_) {
-      // Fallback si falla GeoIP o hay bloqueador
-    } finally {
-      clearTimeout(timer);
-    }
-
-    if (!savedLang) {
-      const browserLang = (navigator.language || "es").toLowerCase();
-      const defaultLang = browserLang.startsWith("en") ? "en" : "es";
-      isOutsideLatamSpain = defaultLang === "en";
-      applyLanguage(defaultLang, false);
-    } else {
-      updateCvLink();
-    }
   }
 
   themeBtn.addEventListener("click", () => {
@@ -517,7 +497,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   applyTheme(savedTheme);
   applyLanguage(currentLang, Boolean(savedLang));
-  detectRegionAndInitialLang();
 
   // --- Interactive Canvas 1: SIGLOR GPS Dijkstra Graph (Dynamic Routing + Flow Pulse + Reverse + Clickable Nodes) ---
   const gpsCanvas = document.getElementById("canvas-gps");
@@ -595,7 +574,6 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
 
-    // Draw all edges + weights when detailed
     weightedEdges.forEach(([a, b, w]) => {
       const ax = nodes[a].x * scaleX;
       const ay = nodes[a].y * scaleY;
@@ -620,7 +598,6 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
 
-    // Draw active Dijkstra path
     ctx.strokeStyle = "#309cd5";
     ctx.lineWidth = detailed ? 4 : 3.5;
     ctx.beginPath();
@@ -631,7 +608,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     ctx.stroke();
 
-    // Animated directional packet traveling from startNodeIdx -> endNodeIdx
     if (currentPath.length > 1) {
       const totalSegments = currentPath.length - 1;
       const progress = ((gpsPulse % 120) / 120) * totalSegments;
@@ -648,7 +624,6 @@ document.addEventListener("DOMContentLoaded", () => {
       ctx.fill();
     }
 
-    // Draw nodes
     nodes.forEach((n, idx) => {
       const nx = n.x * scaleX;
       const ny = n.y * scaleY;
@@ -1103,8 +1078,13 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && modal.classList.contains("open")) {
-      closeProjectModal();
+    if (e.key === "Escape") {
+      if (cvPickerMenu && cvPickerMenu.classList.contains("open")) {
+        setCvMenuOpen(false);
+      }
+      if (modal.classList.contains("open")) {
+        closeProjectModal();
+      }
     }
   });
 

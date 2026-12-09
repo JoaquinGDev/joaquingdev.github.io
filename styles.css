@@ -211,6 +211,76 @@ main {
   gap: 1.1rem;
 }
 
+.cv-picker-wrap {
+  position: relative;
+}
+
+.cv-picker-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  z-index: 50;
+  min-width: 225px;
+  background: var(--bg-card);
+  border: 1.5px solid var(--border-accent);
+  border-radius: 14px;
+  padding: 0.75rem;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-6px);
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+}
+
+.cv-picker-menu.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.cv-picker-label {
+  display: block;
+  font-size: 0.74rem;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--text-secondary);
+  margin-bottom: 0.5rem;
+}
+
+.cv-picker-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.cv-choice-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: rgba(48, 156, 213, 0.08);
+  border: 1px solid transparent;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.cv-choice-link::after {
+  content: "↗";
+  color: var(--accent);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.cv-choice-link:hover {
+  background: rgba(48, 156, 213, 0.18);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 .btn {
   display: inline-flex;
   align-items: center;
@@ -720,7 +790,7 @@ a.contact-row span {
   box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(254, 254, 254, 0.12);
   opacity: 0;
   transform: translateY(44px) scale(0.91);
-  backface-visibility: hidden; /* <-- AGREGÁ ESTA LÍNEA */
+  backface-visibility: hidden;
   transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.32s ease;
 }
 
@@ -909,7 +979,6 @@ a.contact-row span {
   font-weight: 700;
 }
 
-/* --- Galería del modal (fotos del Hub recortadas y centradas) --- */
 .modal-gallery {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -936,7 +1005,6 @@ a.contact-row span {
   color: #334155;
 }
 
-/* Items que no son fotos (ej. captura de consola) y la foto destacada: ancho completo */
 .gallery-item:not(.is-photo),
 .gallery-item.is-featured {
   grid-column: 1 / -1;
@@ -978,7 +1046,6 @@ a.contact-row span {
   text-align: center;
 }
 
-/* --- Bloques de la galería (Hardware / Software) --- */
 .gallery-section {
   grid-column: 1 / -1;
   padding-bottom: 0.7rem;
@@ -1022,7 +1089,6 @@ a.contact-row span {
   font-weight: 700;
 }
 
-/* Capturas del software: explicación arriba + imagen a ancho completo abajo */
 .gallery-item.is-shot {
   display: flex;
   flex-direction: column;
@@ -1107,5 +1173,4 @@ a.contact-row span {
   .modal-gallery {
     grid-template-columns: 1fr;
   }
-
 }
