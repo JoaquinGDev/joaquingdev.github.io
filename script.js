@@ -1092,55 +1092,104 @@ document.addEventListener("DOMContentLoaded", () => {
   drawStore();
   animateMidi();
 
-  // --- Contact Form Handling (FormSubmit AJAX con timeout) ---
+   // --- Contact Form Handling (Web3Forms + FormSubmit de respaldo + mailto final) ---
   const contactForm = document.getElementById("contact-form");
   const formStatus = document.getElementById("form-status");
   const submitBtn = contactForm.querySelector(".btn-submit");
 
+  const CONTACT_EMAIL = "joaquingonzalezdev02@gmail.com";
+  const WEB3FORMS_KEY = "4afcbeeb-8e8d-4b31-b804-c9f939aaaf5f";
+  const FORMSUBMIT_URL = `https://formsubmit.co/ajax/${CONTACT_EMAIL}`;
+
+  async function postJSON(url, payload, timeoutMs = 12000) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        signal: controller.signal,
+        body: JSON.stringify(payload)
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || String(data.success) !== "true") {
+        throw new Error(data.message || `HTTP ${response.status}`);
+      }
+      return data;
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  }
+
+  function sendViaWeb3Forms({ name, email, message }) {
+    return postJSON("https://api.web3forms.com/submit", {
+      access_key: WEB3FORMS_KEY,
+      subject: `Nuevo mensaje del Portafolio - ${name}`,
+      from_name: "Portafolio Joaco Dev",
+      name,
+      email,
+      replyto: email,
+      message
+    });
+  }
+
+  function sendViaFormSubmit({ name, email, message }) {
+    return postJSON(FORMSUBMIT_URL, {
+      name,
+      email,
+      message,
+      _subject: `Nuevo mensaje del Portafolio - ${name}`,
+      _replyto: email,
+      _template: "table",
+      _captcha: "false"
+    });
+  }
+
+  function showMailtoFallback({ name, email, message }) {
+    const subject = encodeURIComponent(`Nuevo mensaje del Portafolio - ${name}`);
+    const body = encodeURIComponent(`${message}\n\n— ${name} (${email})`);
+    const link = document.createElement("a");
+    link.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
+    link.textContent = currentLang === "es" ? "Abrir en mi correo ✉" : "Open in my email ✉";
+    link.style.marginLeft = "6px";
+    link.style.textDecoration = "underline";
+
+    formStatus.textContent = translations[currentLang].form_error + " ";
+    formStatus.appendChild(link);
+  }
+
   contactForm.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const name = document.getElementById("name").value.trim();
-    const email = document.getElementById("email").value.trim();
-    const message = document.getElementById("message").value.trim();
+    const payload = {
+      name: document.getElementById("name").value.trim(),
+      email: document.getElementById("email").value.trim(),
+      message: document.getElementById("message").value.trim()
+    };
 
     submitBtn.disabled = true;
     formStatus.textContent = translations[currentLang].form_sending;
 
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 10000);
+    const senders = [sendViaWeb3Forms, sendViaFormSubmit];
+    let sent = false;
 
-    try {
-      const response = await fetch("https://formsubmit.co/ajax/joaquingonzalezdev02@gmail.com", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Accept": "application/json"
-        },
-        signal: controller.signal,
-        body: JSON.stringify({
-          name,
-          email,
-          message,
-          _subject: `Nuevo mensaje del Portafolio - ${name}`,
-          _replyto: email
-        })
-      });
-
-      clearTimeout(timeoutId);
-      const data = await response.json().catch(() => ({}));
-
-      if (!response.ok || data.success === "false") {
-        throw new Error(data.message || "Error al enviar");
+    for (const send of senders) {
+      try {
+        await send(payload);
+        sent = true;
+        break;
+      } catch (err) {
+        console.warn(`[contacto] ${send.name} falló:`, err.message);
       }
+    }
 
+    if (sent) {
       formStatus.textContent = translations[currentLang].form_sent;
       contactForm.reset();
-    } catch (err) {
-      clearTimeout(timeoutId);
-      formStatus.textContent = translations[currentLang].form_error;
-    } finally {
-      submitBtn.disabled = false;
+    } else {
+      showMailtoFallback(payload); // no se borra lo que escribió la persona
     }
+
+    submitBtn.disabled = false;
   });
 
   // --- Centrado exacto al navegar desde el menú y footer ---
