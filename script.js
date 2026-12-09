@@ -8,6 +8,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const savedTheme = localStorage.getItem("joaco_theme") || "dark";
   const savedLang = localStorage.getItem("joaco_lang");
   let currentLang = savedLang === "es" || savedLang === "en" ? savedLang : "es";
+  let currentFormStatusKey = null;
+  let lastFailedPayload = null;
 
   const translations = {
     es: {
@@ -460,6 +462,33 @@ document.addEventListener("DOMContentLoaded", () => {
     localStorage.setItem("joaco_theme", theme);
   }
 
+  function renderFormStatus() {
+    const statusEl = document.getElementById("form-status");
+    if (!statusEl) return;
+
+    if (!currentFormStatusKey) {
+      statusEl.textContent = "";
+      return;
+    }
+
+    if (currentFormStatusKey === "form_error" && lastFailedPayload) {
+      const { name, email, message } = lastFailedPayload;
+      const subject = encodeURIComponent(`Nuevo mensaje del Portafolio - ${name}`);
+      const body = encodeURIComponent(`${message}\n\n— ${name} (${email})`);
+      const link = document.createElement("a");
+      link.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
+      link.textContent = currentLang === "es" ? "Abrir en mi correo ✉" : "Open in my email ✉";
+      link.style.marginLeft = "6px";
+      link.style.textDecoration = "underline";
+
+      statusEl.textContent = translations[currentLang].form_error + " ";
+      statusEl.appendChild(link);
+      return;
+    }
+
+    statusEl.textContent = translations[currentLang][currentFormStatusKey] || "";
+  }
+
   function applyLanguage(lang, persist = true) {
     currentLang = lang;
     htmlEl.setAttribute("lang", lang);
@@ -481,6 +510,8 @@ document.addEventListener("DOMContentLoaded", () => {
         el.setAttribute("placeholder", translations[lang][key]);
       }
     });
+
+    renderFormStatus();
   }
 
   themeBtn.addEventListener("click", () => {
@@ -1092,14 +1123,13 @@ document.addEventListener("DOMContentLoaded", () => {
   drawStore();
   animateMidi();
 
-   // --- Contact Form Handling (Web3Forms + FormSubmit de respaldo + mailto final) ---
+  // --- Contact Form Handling (Web3Forms + FormSubmit de respaldo + mailto final) ---
   const contactForm = document.getElementById("contact-form");
-  const formStatus = document.getElementById("form-status");
   const submitBtn = contactForm.querySelector(".btn-submit");
 
   const CONTACT_EMAIL = "joaquingonzalezdev02@gmail.com";
   const WEB3FORMS_KEY = "4afcbeeb-8e8d-4b31-b804-c9f939aaaf5f";
-  const FORMSUBMIT_URL = `https://formsubmit.co/ajax/${CONTACT_EMAIL}`;
+  const FORMSUBMIT_URL = "https://formsubmit.co/ajax/0a05f583284a554b99198bfb4fd95fe0";
 
   async function postJSON(url, payload, timeoutMs = 12000) {
     const controller = new AbortController();
@@ -1145,17 +1175,10 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  function showMailtoFallback({ name, email, message }) {
-    const subject = encodeURIComponent(`Nuevo mensaje del Portafolio - ${name}`);
-    const body = encodeURIComponent(`${message}\n\n— ${name} (${email})`);
-    const link = document.createElement("a");
-    link.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
-    link.textContent = currentLang === "es" ? "Abrir en mi correo ✉" : "Open in my email ✉";
-    link.style.marginLeft = "6px";
-    link.style.textDecoration = "underline";
-
-    formStatus.textContent = translations[currentLang].form_error + " ";
-    formStatus.appendChild(link);
+  function setFormStatus(key, failedPayload = null) {
+    currentFormStatusKey = key;
+    lastFailedPayload = failedPayload;
+    renderFormStatus();
   }
 
   contactForm.addEventListener("submit", async (e) => {
@@ -1167,7 +1190,7 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
     submitBtn.disabled = true;
-    formStatus.textContent = translations[currentLang].form_sending;
+    setFormStatus("form_sending");
 
     const senders = [sendViaWeb3Forms, sendViaFormSubmit];
     let sent = false;
@@ -1183,10 +1206,10 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (sent) {
-      formStatus.textContent = translations[currentLang].form_sent;
+      setFormStatus("form_sent");
       contactForm.reset();
     } else {
-      showMailtoFallback(payload); // no se borra lo que escribió la persona
+      setFormStatus("form_error", payload);
     }
 
     submitBtn.disabled = false;
