@@ -16,6 +16,26 @@ document.addEventListener("DOMContentLoaded", () => {
   let lastFailedPayload = null;
   let activeModalProject = null;
 
+  // --- Smooth scroll premium (Lenis) ---
+const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let lenis = null;
+
+if (window.Lenis && !prefersReducedMotion) {
+  lenis = new Lenis({
+    duration: 1.15,
+    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // easeOutExpo
+    smoothWheel: true,
+    wheelMultiplier: 0.9,
+    touchMultiplier: 1.2
+  });
+
+  function lenisRaf(time) {
+    lenis.raf(time);
+    requestAnimationFrame(lenisRaf);
+  }
+  requestAnimationFrame(lenisRaf);
+}
+
   const translations = {
     es: {
       page_title: "Joaco Dev | Desarrollador de Software y Web",
@@ -1129,6 +1149,7 @@ document.addEventListener("DOMContentLoaded", () => {
     modal.classList.add("open");
     modal.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
+    if (lenis) lenis.stop();
     resumeCanvasLoops();
   }
 
@@ -1137,6 +1158,7 @@ document.addEventListener("DOMContentLoaded", () => {
     modal.classList.remove("open");
     modal.setAttribute("aria-hidden", "true");
     document.body.style.overflow = "";
+    if (lenis) lenis.start();
     resumeCanvasLoops();
   }
 
@@ -1314,10 +1336,13 @@ document.addEventListener("DOMContentLoaded", () => {
         scrollTarget = elementTop - navHeight - 24;
       }
 
-      window.scrollTo({
-        top: Math.max(0, scrollTarget),
-        behavior: "smooth"
-      });
+      const finalTarget = Math.max(0, scrollTarget);
+
+if (lenis) {
+  lenis.scrollTo(finalTarget, { duration: 1.4 });
+} else {
+  window.scrollTo({ top: finalTarget, behavior: "smooth" });
+}
 
       history.pushState(null, "", targetId);
     });

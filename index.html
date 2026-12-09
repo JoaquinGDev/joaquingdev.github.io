@@ -295,7 +295,7 @@
         <button type="button" id="modal-close" class="modal-close" aria-label="Cerrar ventana">&times;</button>
       </div>
 
-      <div class="modal-body">
+      <div class="modal-body" data-lenis-prevent>
         <div id="modal-interactive-stage" class="modal-stage">
           <canvas id="modal-canvas" width="760" height="270"></canvas>
           <div id="modal-stage-controls" class="modal-stage-controls"></div>
@@ -326,6 +326,7 @@
       </div>
     </div>
   </div>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
 
   <script src="script.js"></script>
 </body>

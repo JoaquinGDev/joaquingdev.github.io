@@ -49,7 +49,7 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  
   scroll-padding-top: 96px;
   font-family: 'Montserrat', sans-serif;
   background-color: var(--bg-main);
@@ -1496,4 +1496,20 @@ main {
   .cv-picker-menu {
     width: 100%;
   }
+}
+
+html.lenis, html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
 }
