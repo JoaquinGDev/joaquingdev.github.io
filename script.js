@@ -5,11 +5,16 @@ document.addEventListener("DOMContentLoaded", () => {
   const cvPickerBtn = document.getElementById("cv-picker-btn");
   const cvPickerMenu = document.getElementById("cv-picker-menu");
 
+  const CONTACT_EMAIL = "joaquingonzalezdev02@gmail.com";
+  const WEB3FORMS_KEY = "4afcbeeb-8e8d-4b31-b804-c9f939aaaf5f";
+  const FORMSUBMIT_URL = "https://formsubmit.co/ajax/0a05f583284a554b99198bfb4fd95fe0";
+
   const savedTheme = localStorage.getItem("joaco_theme") || "dark";
   const savedLang = localStorage.getItem("joaco_lang");
   let currentLang = savedLang === "es" || savedLang === "en" ? savedLang : "es";
   let currentFormStatusKey = null;
   let lastFailedPayload = null;
+  let activeModalProject = null;
 
   const translations = {
     es: {
@@ -553,6 +558,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let endNodeIdx = 6;
   let routeVariant = 0;
   let gpsPulse = 0;
+  let cachedRoutes = [];
 
   function computeShortestPaths(start, end) {
     const allPaths = [];
@@ -577,11 +583,15 @@ document.addEventListener("DOMContentLoaded", () => {
     return allPaths.slice(0, 4);
   }
 
+  function refreshGpsRoutes() {
+    cachedRoutes = computeShortestPaths(startNodeIdx, endNodeIdx);
+  }
+  refreshGpsRoutes();
+
   function renderGpsOnContext(ctx, width, height, detailed) {
     const scaleX = width / 400;
     const scaleY = height / 200;
-    const candidateRoutes = computeShortestPaths(startNodeIdx, endNodeIdx);
-    const chosen = candidateRoutes[routeVariant % candidateRoutes.length] || { path: [startNodeIdx, endNodeIdx], cost: 12 };
+    const chosen = cachedRoutes[routeVariant % cachedRoutes.length] || { path: [startNodeIdx, endNodeIdx], cost: 12 };
     const currentPath = chosen.path;
 
     ctx.clearRect(0, 0, width, height);
@@ -689,15 +699,6 @@ document.addEventListener("DOMContentLoaded", () => {
     );
   }
 
-  function animateGps() {
-    renderGpsOnContext(gpsCtx, gpsCanvas.width, gpsCanvas.height, false);
-    if (activeModalProject === "gps") {
-      renderGpsOnContext(modalCtx, modalCanvas.width, modalCanvas.height, true);
-    }
-    gpsPulse++;
-    requestAnimationFrame(animateGps);
-  }
-
   function rerouteGps() {
     routeVariant++;
     gpsPulse = 0;
@@ -709,6 +710,7 @@ document.addEventListener("DOMContentLoaded", () => {
     endNodeIdx = tmp;
     routeVariant = 0;
     gpsPulse = 0;
+    refreshGpsRoutes();
   }
 
   function cycleGpsDestination() {
@@ -717,6 +719,7 @@ document.addEventListener("DOMContentLoaded", () => {
     endNodeIdx = candidates[(currentPos + 1) % candidates.length];
     routeVariant = 0;
     gpsPulse = 0;
+    refreshGpsRoutes();
   }
 
   document.getElementById("btn-reroute").addEventListener("click", (e) => {
@@ -864,14 +867,6 @@ document.addEventListener("DOMContentLoaded", () => {
     pulseStep++;
   }
 
-  function animateMidi() {
-    renderMidiOnContext(midiCtx, midiCanvas.width, midiCanvas.height);
-    if (activeModalProject === "midi") {
-      renderMidiOnContext(modalCtx, modalCanvas.width, modalCanvas.height);
-    }
-    requestAnimationFrame(animateMidi);
-  }
-
   document.getElementById("btn-scene").addEventListener("click", (e) => {
     e.stopPropagation();
     sceneIdx = (sceneIdx + 1) % scenes.length;
@@ -890,8 +885,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const modalCanvas = document.getElementById("modal-canvas");
   const modalCtx = modalCanvas.getContext("2d");
   const modalBody = modal.querySelector(".modal-body");
-
-  let activeModalProject = null;
 
   modalCanvas.addEventListener("click", (e) => {
     if (activeModalProject !== "gps") return;
@@ -913,6 +906,7 @@ document.addEventListener("DOMContentLoaded", () => {
       endNodeIdx = closestIdx;
       routeVariant = 0;
       gpsPulse = 0;
+      refreshGpsRoutes();
     }
   });
 
@@ -1075,6 +1069,54 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  // --- Canvas Visibility & Loop Controller ---
+  let isProjectsVisible = true;
+  let gpsLoopActive = false;
+  let midiLoopActive = false;
+
+  function canRenderCanvases() {
+    return !document.hidden && (isProjectsVisible || activeModalProject !== null);
+  }
+
+  function animateGps() {
+    if (!canRenderCanvases()) {
+      gpsLoopActive = false;
+      return;
+    }
+    gpsLoopActive = true;
+
+    if (activeModalProject === null) {
+      renderGpsOnContext(gpsCtx, gpsCanvas.width, gpsCanvas.height, false);
+    } else if (activeModalProject === "gps") {
+      renderGpsOnContext(modalCtx, modalCanvas.width, modalCanvas.height, true);
+    }
+
+    gpsPulse++;
+    requestAnimationFrame(animateGps);
+  }
+
+  function animateMidi() {
+    if (!canRenderCanvases()) {
+      midiLoopActive = false;
+      return;
+    }
+    midiLoopActive = true;
+
+    if (activeModalProject === null) {
+      renderMidiOnContext(midiCtx, midiCanvas.width, midiCanvas.height);
+    } else if (activeModalProject === "midi") {
+      renderMidiOnContext(modalCtx, modalCanvas.width, modalCanvas.height);
+    }
+
+    requestAnimationFrame(animateMidi);
+  }
+
+  function resumeCanvasLoops() {
+    if (!canRenderCanvases()) return;
+    if (!gpsLoopActive) animateGps();
+    if (!midiLoopActive) animateMidi();
+  }
+
   function openProjectModal(projectKey) {
     activeModalProject = projectKey;
     populateModal(projectKey);
@@ -1082,6 +1124,7 @@ document.addEventListener("DOMContentLoaded", () => {
     modal.classList.add("open");
     modal.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
+    resumeCanvasLoops();
   }
 
   function closeProjectModal() {
@@ -1089,6 +1132,7 @@ document.addEventListener("DOMContentLoaded", () => {
     modal.classList.remove("open");
     modal.setAttribute("aria-hidden", "true");
     document.body.style.overflow = "";
+    resumeCanvasLoops();
   }
 
   document.querySelectorAll(".project-card").forEach((card) => {
@@ -1119,17 +1163,28 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  animateGps();
+  const projectsSection = gpsCanvas.closest("section");
+  if (projectsSection && "IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        isProjectsVisible = entries[0].isIntersecting;
+        if (isProjectsVisible) resumeCanvasLoops();
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(projectsSection);
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) resumeCanvasLoops();
+  });
+
   drawStore();
-  animateMidi();
+  resumeCanvasLoops();
 
   // --- Contact Form Handling (Web3Forms + FormSubmit de respaldo + mailto final) ---
   const contactForm = document.getElementById("contact-form");
   const submitBtn = contactForm.querySelector(".btn-submit");
-
-  const CONTACT_EMAIL = "joaquingonzalezdev02@gmail.com";
-  const WEB3FORMS_KEY = "4afcbeeb-8e8d-4b31-b804-c9f939aaaf5f";
-  const FORMSUBMIT_URL = "https://formsubmit.co/ajax/0a05f583284a554b99198bfb4fd95fe0";
 
   async function postJSON(url, payload, timeoutMs = 12000) {
     const controller = new AbortController();
