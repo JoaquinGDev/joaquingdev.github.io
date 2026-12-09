@@ -17,24 +17,90 @@ document.addEventListener("DOMContentLoaded", () => {
   let activeModalProject = null;
 
   // --- Smooth scroll premium (Lenis) ---
-const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-let lenis = null;
+  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let lenis = null;
 
-if (window.Lenis && !prefersReducedMotion) {
-  lenis = new Lenis({
-    duration: 1.15,
-    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // easeOutExpo
-    smoothWheel: true,
-    wheelMultiplier: 0.9,
-    touchMultiplier: 1.2
-  });
+  if (window.Lenis && !prefersReducedMotion) {
+    lenis = new Lenis({
+      duration: 1.15,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // easeOutExpo
+      smoothWheel: true,
+      wheelMultiplier: 0.9,
+      touchMultiplier: 1.2
+    });
 
-  function lenisRaf(time) {
-    lenis.raf(time);
+    function lenisRaf(time) {
+      lenis.raf(time);
+      requestAnimationFrame(lenisRaf);
+    }
     requestAnimationFrame(lenisRaf);
   }
-  requestAnimationFrame(lenisRaf);
-}
+
+  // --- Scroll reveal: las cajas avanzan a medida que scrolleás ---
+  function getLayoutTop(el) {
+    let top = 0;
+    while (el) {
+      top += el.offsetTop;
+      el = el.offsetParent;
+    }
+    return top;
+  }
+
+  const revealEls = prefersReducedMotion ? [] : Array.from(document.querySelectorAll("[data-reveal]"));
+  const clamp01 = (v) => Math.min(1, Math.max(0, v));
+  const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+  let revealTicking = false;
+
+  function measureReveal() {
+    revealEls.forEach((el) => {
+      el._layoutTop = getLayoutTop(el);
+      el._layoutHeight = el.offsetHeight;
+    });
+  }
+
+  function updateReveal() {
+    revealTicking = false;
+    const vh = window.innerHeight;
+    const scrollY = window.scrollY;
+
+    revealEls.forEach((el) => {
+      let p;
+      if (el.dataset.reveal === "exit") {
+        // Home: se aleja hacia atrás a medida que bajás
+        p = 1 - clamp01(scrollY / (el._layoutTop + el._layoutHeight));
+      } else {
+        // 0 cuando asoma por abajo, 1 cuando subió media pantalla
+        const top = el._layoutTop - scrollY;
+        const delay = parseFloat(el.dataset.revealDelay) || 0;
+        p = easeOutCubic(clamp01((vh - top) / (vh * 0.5) - delay));
+      }
+      el.style.setProperty("--reveal", p.toFixed(3));
+    });
+  }
+
+  function requestReveal() {
+    if (!revealTicking) {
+      revealTicking = true;
+      requestAnimationFrame(updateReveal);
+    }
+  }
+
+  if (revealEls.length) {
+    measureReveal();
+    updateReveal();
+    window.addEventListener("scroll", requestReveal, { passive: true });
+    window.addEventListener("resize", () => {
+      measureReveal();
+      requestReveal();
+    });
+    // Re-mide si cambia el layout (cambio de idioma, fuentes, imágenes)
+    if ("ResizeObserver" in window) {
+      new ResizeObserver(() => {
+        measureReveal();
+        requestReveal();
+      }).observe(document.querySelector("main"));
+    }
+  }
 
   const translations = {
     es: {
@@ -1326,23 +1392,23 @@ if (window.Lenis && !prefersReducedMotion) {
       e.preventDefault();
       const navHeight = document.querySelector(".navbar").offsetHeight || 72;
       const availableHeight = window.innerHeight - navHeight;
-      const rect = targetEl.getBoundingClientRect();
-      const elementTop = rect.top + window.scrollY;
+      const elementTop = getLayoutTop(targetEl);
+      const elementHeight = targetEl.offsetHeight;
 
       let scrollTarget;
-      if (rect.height < availableHeight) {
-        scrollTarget = elementTop - navHeight - (availableHeight - rect.height) / 2;
+      if (elementHeight < availableHeight) {
+        scrollTarget = elementTop - navHeight - (availableHeight - elementHeight) / 2;
       } else {
         scrollTarget = elementTop - navHeight - 24;
       }
 
       const finalTarget = Math.max(0, scrollTarget);
 
-if (lenis) {
-  lenis.scrollTo(finalTarget, { duration: 1.4 });
-} else {
-  window.scrollTo({ top: finalTarget, behavior: "smooth" });
-}
+      if (lenis) {
+        lenis.scrollTo(finalTarget, { duration: 1.4 });
+      } else {
+        window.scrollTo({ top: finalTarget, behavior: "smooth" });
+      }
 
       history.pushState(null, "", targetId);
     });

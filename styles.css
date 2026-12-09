@@ -49,7 +49,6 @@
 }
 
 html {
-  
   scroll-padding-top: 96px;
   font-family: 'Montserrat', sans-serif;
   background-color: var(--bg-main);
@@ -1512,4 +1511,42 @@ html.lenis, html.lenis body {
 
 .lenis.lenis-stopped {
   overflow: hidden;
+}
+
+/* --- Scroll reveal: cajas que vienen "de atrás" --- */
+[data-reveal] {
+  opacity: calc(0.15 + 0.85 * var(--reveal, 1));
+  translate: 0 calc((1 - var(--reveal, 1)) * 90px);
+  scale: calc(0.86 + 0.14 * var(--reveal, 1));
+  will-change: translate, scale, opacity;
+}
+
+[data-reveal="up"] {
+  opacity: var(--reveal, 1);
+  translate: 0 calc((1 - var(--reveal, 1)) * 60px);
+  scale: 1;
+}
+
+[data-reveal="exit"] {
+  opacity: calc(0.2 + 0.8 * var(--reveal, 1));
+  translate: 0 calc((1 - var(--reveal, 1)) * 70px);
+  scale: calc(0.9 + 0.1 * var(--reveal, 1));
+}
+
+/* Entrada del Home al cargar la página */
+.hero-card {
+  animation: heroEnter 1.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes heroEnter {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.95);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-card {
+    animation: none;
+  }
 }
