@@ -159,7 +159,7 @@ document.addEventListener("DOMContentLoaded", () => {
     },
     store: {
       tags: ["C", "Binary DB", "ID Indexing", "File Streams", "Memory Management"],
-      repo: "https://github.com/JoaquinGDev",
+      repo: "https://github.com/JoaquinGDev/Gestion-de-inventario-en-C",
       es: {
         title: "Gestor Comercial e Inventario en C",
         paragraphs: [
@@ -270,7 +270,7 @@ document.addEventListener("DOMContentLoaded", () => {
         "JSON",
         "MIDI / OSC"
       ],
-      repo: "https://github.com/JoaquinGDev",
+      repo: "https://github.com/JoaquinGDev/Controlador-Master-Hub",
       es: {
         title: "Hub Controlador de Audio MIDI e Iluminación IP",
         paragraphs: [
