@@ -1097,6 +1097,11 @@ document.addEventListener("DOMContentLoaded", () => {
   const formStatus = document.getElementById("form-status");
   const submitBtn = contactForm.querySelector(".btn-submit");
 
+  // --- Contact Form Handling (FormSubmit AJAX con timeout) ---
+  const contactForm = document.getElementById("contact-form");
+  const formStatus = document.getElementById("form-status");
+  const submitBtn = contactForm.querySelector(".btn-submit");
+
   contactForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     const name = document.getElementById("name").value.trim();
@@ -1106,6 +1111,9 @@ document.addEventListener("DOMContentLoaded", () => {
     submitBtn.disabled = true;
     formStatus.textContent = translations[currentLang].form_sending;
 
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 10000);
+
     try {
       const response = await fetch("https://formsubmit.co/ajax/joaquingonzalezdev02@gmail.com", {
         method: "POST",
@@ -1113,6 +1121,7 @@ document.addEventListener("DOMContentLoaded", () => {
           "Content-Type": "application/json",
           "Accept": "application/json"
         },
+        signal: controller.signal,
         body: JSON.stringify({
           name,
           email,
@@ -1122,11 +1131,17 @@ document.addEventListener("DOMContentLoaded", () => {
         })
       });
 
-      if (!response.ok) throw new Error("HTTP error");
+      clearTimeout(timeoutId);
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok || data.success === "false") {
+        throw new Error(data.message || "Error al enviar");
+      }
 
       formStatus.textContent = translations[currentLang].form_sent;
       contactForm.reset();
     } catch (err) {
+      clearTimeout(timeoutId);
       formStatus.textContent = translations[currentLang].form_error;
     } finally {
       submitBtn.disabled = false;
