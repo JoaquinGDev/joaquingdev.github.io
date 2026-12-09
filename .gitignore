@@ -1,0 +1,4 @@
+@"
+.dist/
+Frame/
+"@ | Out-File -FilePath .gitignore -Encoding utf8
