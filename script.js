@@ -48,7 +48,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const revealEls = prefersReducedMotion ? [] : Array.from(document.querySelectorAll("[data-reveal]"));
   const clamp01 = (v) => Math.min(1, Math.max(0, v));
-  const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+  const smoothstep = (t) => t * t * (3 - 2 * t);
   let revealTicking = false;
 
   function measureReveal() {
@@ -69,10 +69,10 @@ document.addEventListener("DOMContentLoaded", () => {
         // Home: se aleja hacia atrás a medida que bajás
         p = 1 - clamp01(scrollY / (el._layoutTop + el._layoutHeight));
       } else {
-        // 0 cuando asoma por abajo, 1 cuando subió media pantalla
+        // 0 cuando asoma por abajo, 1 cuando llega al tercio superior de la pantalla
         const top = el._layoutTop - scrollY;
         const delay = parseFloat(el.dataset.revealDelay) || 0;
-        p = easeOutCubic(clamp01((vh - top) / (vh * 0.5) - delay));
+        p = smoothstep(clamp01((vh - top) / (vh * 0.88) - delay));
       }
       el.style.setProperty("--reveal", p.toFixed(3));
     });

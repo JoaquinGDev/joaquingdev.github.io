@@ -153,10 +153,10 @@ section {
 main {
   max-width: 1180px;
   margin: 0 auto;
-  padding: 2rem 1.5rem 6rem;
+  padding: 2rem 1.5rem 7rem;
   display: flex;
   flex-direction: column;
-  gap: 7rem;
+  gap: 10rem;
 }
 
 .hero-section {
@@ -1230,8 +1230,8 @@ main {
   }
 
   main {
-    padding: 1.25rem 0.9rem 3.5rem;
-    gap: 2.75rem;
+    padding: 1.25rem 0.9rem 4rem;
+    gap: 3.75rem;
   }
 
   .hero-section {
@@ -1515,16 +1515,16 @@ html.lenis, html.lenis body {
 
 /* --- Scroll reveal: cajas que vienen "de atrás" --- */
 [data-reveal] {
-  opacity: calc(0.15 + 0.85 * var(--reveal, 1));
-  translate: 0 calc((1 - var(--reveal, 1)) * 90px);
-  scale: calc(0.86 + 0.14 * var(--reveal, 1));
+  opacity: calc(0.12 + 0.88 * var(--reveal, 1));
+  translate: 0 calc((1 - var(--reveal, 1)) * 110px);
+  scale: calc(0.82 + 0.18 * var(--reveal, 1));
   will-change: translate, scale, opacity;
 }
 
 [data-reveal="up"] {
   opacity: var(--reveal, 1);
-  translate: 0 calc((1 - var(--reveal, 1)) * 60px);
-  scale: 1;
+  translate: 0 calc((1 - var(--reveal, 1)) * 80px);
+  scale: calc(0.92 + 0.08 * var(--reveal, 1));
 }
 
 [data-reveal="exit"] {
