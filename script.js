@@ -59,7 +59,7 @@ document.addEventListener("DOMContentLoaded", () => {
       form_submit: "Enviar Mensaje",
       form_sending: "Enviando mensaje...",
       form_sent: "¡Mensaje enviado con éxito! Te responderé pronto.",
-      form_error: "No se pudo enviar. Escribime directo a joacogonzalez2002@gmail.com",
+      form_error: "No se pudo enviar. Escribime directo a joaquingonzalezdev02@gmail.com",
       modal_overview: "Descripción General y Arquitectura",
       modal_features: "Características Técnicas Clave",
       modal_gallery: "Capturas y Multimedia",
@@ -115,7 +115,7 @@ document.addEventListener("DOMContentLoaded", () => {
       form_submit: "Send Message",
       form_sending: "Sending message...",
       form_sent: "Message sent successfully! I'll get back to you soon.",
-      form_error: "Could not send. Email me directly at joacogonzalez2002@gmail.com",
+      form_error: "Could not send. Email me directly at joaquingonzalezdev02@gmail.com",
       modal_overview: "Overview & Architecture",
       modal_features: "Key Technical Features",
       modal_gallery: "Screenshots & Media",
@@ -1107,7 +1107,7 @@ document.addEventListener("DOMContentLoaded", () => {
     formStatus.textContent = translations[currentLang].form_sending;
 
     try {
-      const response = await fetch("https://formsubmit.co/ajax/joacogonzalez2002@gmail.com", {
+      const response = await fetch("https://formsubmit.co/ajax/joaquingonzalezdev02@gmail.com", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
