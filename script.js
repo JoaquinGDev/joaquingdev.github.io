@@ -498,7 +498,7 @@ document.addEventListener("DOMContentLoaded", () => {
   applyTheme(savedTheme);
   applyLanguage(currentLang, Boolean(savedLang));
 
-  // --- Interactive Canvas 1: SIGLOR GPS Dijkstra Graph (Dynamic Routing + Flow Pulse + Reverse + Clickable Nodes) ---
+  // --- Interactive Canvas 1: SIGLOR GPS Dijkstra Graph ---
   const gpsCanvas = document.getElementById("canvas-gps");
   const gpsCtx = gpsCanvas.getContext("2d");
 
@@ -1091,11 +1091,6 @@ document.addEventListener("DOMContentLoaded", () => {
   animateGps();
   drawStore();
   animateMidi();
-
-  // --- Contact Form Handling (FormSubmit AJAX) ---
-  const contactForm = document.getElementById("contact-form");
-  const formStatus = document.getElementById("form-status");
-  const submitBtn = contactForm.querySelector(".btn-submit");
 
   // --- Contact Form Handling (FormSubmit AJAX con timeout) ---
   const contactForm = document.getElementById("contact-form");
