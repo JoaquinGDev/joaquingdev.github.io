@@ -18,6 +18,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const translations = {
     es: {
+      page_title: "Joaco Dev | Desarrollador de Software y Web",
       nav_home: "Inicio",
       nav_about: "Sobre Mí",
       nav_projects: "Proyectos",
@@ -74,6 +75,7 @@ document.addEventListener("DOMContentLoaded", () => {
       modal_close: "Cerrar"
     },
     en: {
+      page_title: "Joaco Dev | Software and Web Developer",
       nav_home: "Home",
       nav_about: "About",
       nav_projects: "Projects",
@@ -498,6 +500,9 @@ document.addEventListener("DOMContentLoaded", () => {
     currentLang = lang;
     htmlEl.setAttribute("lang", lang);
     langBtn.textContent = lang === "es" ? "ES ⌄" : "EN ⌄";
+    if (translations[lang].page_title) {
+      document.title = translations[lang].page_title;
+    }
     if (persist) {
       localStorage.setItem("joaco_lang", lang);
     }
@@ -1269,6 +1274,25 @@ document.addEventListener("DOMContentLoaded", () => {
 
     submitBtn.disabled = false;
   });
+
+  // --- Copiar correo al portapapeles ---
+  const copyEmailBtn = document.getElementById("copy-email-btn");
+  if (copyEmailBtn) {
+    const defaultCopyIcon = copyEmailBtn.innerHTML;
+    copyEmailBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(CONTACT_EMAIL);
+        copyEmailBtn.classList.add("copied");
+        copyEmailBtn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+        setTimeout(() => {
+          copyEmailBtn.classList.remove("copied");
+          copyEmailBtn.innerHTML = defaultCopyIcon;
+        }, 1800);
+      } catch (err) {
+        console.warn("No se pudo copiar:", err);
+      }
+    });
+  }
 
   // --- Centrado exacto al navegar desde el menú y footer ---
   document.querySelectorAll('.nav-links a[href^="#"], .footer-links a[href^="#"], .hero-actions a[href^="#"], a.logo[href^="#"]').forEach((anchor) => {

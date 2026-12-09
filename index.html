@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Joaco Dev | Desarrollador de Software y Web</title>
+  <link rel="icon" type="image/png" href="assets/icon.png" />
+  <link rel="apple-touch-icon" href="assets/icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
@@ -15,6 +17,9 @@
       const savedLang = localStorage.getItem("joaco_lang");
       if (savedLang === "es" || savedLang === "en") {
         document.documentElement.setAttribute("lang", savedLang);
+        if (savedLang === "en") {
+          document.title = "Joaco Dev | Software and Web Developer";
+        }
       }
     })();
   </script>
@@ -223,10 +228,18 @@
         <p class="contact-mono" data-i18n="contact_sub">Construyamos algo increíble juntos.</p>
 
         <div class="contact-details">
-          <a href="mailto:joaquingonzalezdev02@gmail.com" class="contact-row">
+          <div class="contact-row">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
-            <span>joaquingonzalezdev02@gmail.com</span>
-          </a>
+            <a
+              href="https://mail.google.com/mail/?view=cm&fs=1&to=joaquingonzalezdev02@gmail.com&su=Contacto%20desde%20tu%20Portafolio"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="contact-email-link"
+            >joaquingonzalezdev02@gmail.com</a>
+            <button type="button" id="copy-email-btn" class="copy-email-btn" title="Copiar correo" aria-label="Copiar correo">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
+          </div>
           <div class="contact-row">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>
             <span>Buenos Aires, Argentina</span>

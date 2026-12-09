@@ -621,6 +621,7 @@ main {
   text-decoration: none;
   font-size: 0.92rem;
   font-weight: 500;
+  width: fit-content;
   max-width: 100%;
 }
 
@@ -628,14 +629,49 @@ main {
   overflow-wrap: anywhere;
 }
 
-a.contact-row span {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
 .contact-row svg {
   color: var(--accent);
   flex-shrink: 0;
+}
+
+.contact-email-link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  width: fit-content;
+  overflow-wrap: anywhere;
+  user-select: text;
+  -webkit-user-select: text;
+  transition: color 0.2s ease;
+}
+
+.contact-email-link:hover {
+  color: var(--accent);
+}
+
+.copy-email-btn {
+  background: transparent;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  color: var(--text-secondary);
+  border-radius: 6px;
+  padding: 4px 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+
+.copy-email-btn svg {
+  color: currentColor;
+}
+
+.copy-email-btn:hover,
+.copy-email-btn.copied {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: rgba(48, 156, 213, 0.1);
 }
 
 .social-icons {
