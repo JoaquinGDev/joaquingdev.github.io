@@ -9,9 +9,14 @@ document.addEventListener("DOMContentLoaded", () => {
   const WEB3FORMS_KEY = "4afcbeeb-8e8d-4b31-b804-c9f939aaaf5f";
   const FORMSUBMIT_URL = "https://formsubmit.co/ajax/0a05f583284a554b99198bfb4fd95fe0";
 
+  function detectBrowserLang() {
+    const pref = (navigator.languages && navigator.languages[0]) || navigator.language || "es";
+    return String(pref).toLowerCase().startsWith("es") ? "es" : "en";
+  }
+
   const savedTheme = localStorage.getItem("joaco_theme") || "dark";
   const savedLang = localStorage.getItem("joaco_lang");
-  let currentLang = savedLang === "es" || savedLang === "en" ? savedLang : "es";
+  let currentLang = savedLang === "es" || savedLang === "en" ? savedLang : detectBrowserLang();
   let currentFormStatusKey = null;
   let lastFailedPayload = null;
   let activeModalProject = null;
@@ -23,7 +28,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (window.Lenis && !prefersReducedMotion) {
     lenis = new Lenis({
       duration: 0.9,
-      easing: (t) => 1 - Math.pow(1 - t, 3), // easeOutCubic: caída más limpia y estable al final
+      easing: (t) => 1 - Math.pow(1 - t, 3),
       smoothWheel: true,
       wheelMultiplier: 0.95
     });
@@ -65,10 +70,8 @@ document.addEventListener("DOMContentLoaded", () => {
     revealEls.forEach((el) => {
       let p;
       if (el.dataset.reveal === "exit") {
-        // Home: se aleja hacia atrás a medida que bajás
         p = 1 - clamp01(scrollY / (el._layoutTop + el._layoutHeight));
       } else {
-        // Llega a 1 al centrar la sección para que las tarjetas queden parejas
         const top = el._layoutTop - scrollY;
         p = smoothstep(clamp01((vh - top) / (vh * 0.72)));
       }
@@ -574,6 +577,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function applyLanguage(lang, persist = true) {
+    htmlEl.classList.remove("lang-pending");
     currentLang = lang;
     htmlEl.setAttribute("lang", lang);
     langBtn.textContent = lang === "es" ? "ES ⌄" : "EN ⌄";

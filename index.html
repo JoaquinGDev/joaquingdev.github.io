@@ -14,12 +14,17 @@
       const savedTheme = localStorage.getItem("joaco_theme") || "dark";
       document.documentElement.setAttribute("data-theme", savedTheme);
 
-      const savedLang = localStorage.getItem("joaco_lang");
-      if (savedLang === "es" || savedLang === "en") {
-        document.documentElement.setAttribute("lang", savedLang);
-        if (savedLang === "en") {
-          document.title = "Joaco Dev | Software and Web Developer";
-        }
+      let lang = localStorage.getItem("joaco_lang");
+      if (lang !== "es" && lang !== "en") {
+        const pref = (navigator.languages && navigator.languages[0]) || navigator.language || "es";
+        lang = String(pref).toLowerCase().startsWith("es") ? "es" : "en";
+      }
+      document.documentElement.setAttribute("lang", lang);
+
+      if (lang === "en") {
+        document.title = "Joaco Dev | Software and Web Developer";
+        document.documentElement.classList.add("lang-pending");
+        setTimeout(() => document.documentElement.classList.remove("lang-pending"), 2000);
       }
     })();
   </script>
@@ -326,8 +331,8 @@
       </div>
     </div>
   </div>
-  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
 
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

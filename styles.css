@@ -42,10 +42,14 @@
   --modal-footer-glass: rgba(241, 245, 249, 0.62);
 }
 
-* {
+*, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+}
+
+html.lang-pending body {
+  visibility: hidden;
 }
 
 html {
