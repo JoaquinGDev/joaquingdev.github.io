@@ -56,6 +56,16 @@ document.addEventListener("DOMContentLoaded", () => {
       el._layoutTop = getLayoutTop(el);
       el._layoutHeight = el.offsetHeight;
     });
+
+    // ¿Comparte fila con otra caja del mismo contenedor? (escritorio = sí, celular = no)
+    revealEls.forEach((el) => {
+      el._sharesRow = revealEls.some((other) =>
+        other !== el &&
+        other.parentElement === el.parentElement &&
+        other._layoutTop < el._layoutTop + el._layoutHeight &&
+        el._layoutTop < other._layoutTop + other._layoutHeight
+      );
+    });
   }
 
   function updateReveal() {
@@ -71,7 +81,7 @@ document.addEventListener("DOMContentLoaded", () => {
       } else {
         // 0 cuando asoma por abajo, 1 cuando llega al tercio superior de la pantalla
         const top = el._layoutTop - scrollY;
-        const delay = parseFloat(el.dataset.revealDelay) || 0;
+        const delay = el._sharesRow ? (parseFloat(el.dataset.revealDelay) || 0) : 0;
         p = smoothstep(clamp01((vh - top) / (vh * 0.88) - delay));
       }
       el.style.setProperty("--reveal", p.toFixed(3));
