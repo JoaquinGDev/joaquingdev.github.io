@@ -1408,8 +1408,6 @@ document.addEventListener("DOMContentLoaded", () => {
       } else {
         window.scrollTo({ top: finalTarget, behavior: "smooth" });
       }
-
-      history.pushState(null, "", targetId);
     });
   });
 });
