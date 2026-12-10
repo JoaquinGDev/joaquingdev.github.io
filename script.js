@@ -22,11 +22,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (window.Lenis && !prefersReducedMotion) {
     lenis = new Lenis({
-      duration: 1.15,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // easeOutExpo
+      duration: 0.9,
+      easing: (t) => 1 - Math.pow(1 - t, 3), // easeOutCubic: caída más limpia y estable al final
       smoothWheel: true,
-      wheelMultiplier: 0.9,
-      touchMultiplier: 1.2
+      wheelMultiplier: 0.95
     });
 
     function lenisRaf(time) {
@@ -92,13 +91,6 @@ document.addEventListener("DOMContentLoaded", () => {
       measureReveal();
       requestReveal();
     });
-    // Re-mide si cambia el layout (cambio de idioma, fuentes, imágenes)
-    if ("ResizeObserver" in window) {
-      new ResizeObserver(() => {
-        measureReveal();
-        requestReveal();
-      }).observe(document.querySelector("main"));
-    }
   }
 
   const translations = {
