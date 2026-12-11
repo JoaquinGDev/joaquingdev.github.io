@@ -73,7 +73,7 @@ document.addEventListener("DOMContentLoaded", () => {
         p = 1 - clamp01(scrollY / (el._layoutTop + el._layoutHeight));
       } else {
         const top = el._layoutTop - scrollY;
-        p = smoothstep(clamp01((vh - top) / (vh * 0.72)));
+        p = smoothstep(clamp01((vh - top) / (vh * 0.42)));
       }
       el.style.setProperty("--reveal", p.toFixed(3));
     });
