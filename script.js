@@ -40,7 +40,7 @@ document.addEventListener("DOMContentLoaded", () => {
     requestAnimationFrame(lenisRaf);
   }
 
-  // --- Scroll reveal: las cajas avanzan a medida que scrolleás ---
+// --- Scroll reveal: progresivo, continuo y sincronizado con Lenis ---
   function getLayoutTop(el) {
     let top = 0;
     while (el) {
@@ -52,21 +52,31 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const revealEls = prefersReducedMotion ? [] : Array.from(document.querySelectorAll("[data-reveal]"));
   const clamp01 = (v) => Math.min(1, Math.max(0, v));
-  const smoothstep = (t) => t * t * (3 - 2 * t);
+  // Curva progresiva: responde desde el primer píxel sin acelerar de golpe en el medio
+  const progressiveEase = (t) => 1 - Math.pow(1 - t, 1.65);
   let revealTicking = false;
 
   function measureReveal() {
     revealEls.forEach((el) => {
-      el._layoutTop = getLayoutTop(el);
-      el._layoutHeight = el.offsetHeight;
+      const group = el.closest(".projects-rows, .about-grid, .contact-wrapper, .outer-panel");
+      const refEl = group || el;
+
+      let stagger = 0;
+      if (el.classList.contains("project-row") && group) {
+        const siblings = Array.from(group.children);
+        stagger = Math.max(0, siblings.indexOf(el)) * 32;
+      }
+
+      el._layoutTop = getLayoutTop(refEl) + stagger;
+      el._layoutHeight = refEl.offsetHeight;
     });
   }
 
   function updateReveal() {
     revealTicking = false;
     const vh = window.innerHeight;
-    const scrollY = window.scrollY;
-    const enterDistance = Math.min(165, vh * 0.18);
+    const scrollY = lenis ? lenis.scroll : window.scrollY;
+    const enterDistance = vh * 0.82;
 
     revealEls.forEach((el) => {
       let p;
@@ -74,9 +84,9 @@ document.addEventListener("DOMContentLoaded", () => {
         p = 1 - clamp01(scrollY / (el._layoutTop + el._layoutHeight));
       } else {
         const top = el._layoutTop - scrollY;
-        p = smoothstep(clamp01((vh - top) / enterDistance));
+        p = progressiveEase(clamp01((vh - top) / enterDistance));
       }
-      el.style.setProperty("--reveal", p.toFixed(3));
+      el.style.setProperty("--reveal", p.toFixed(4));
     });
   }
 
@@ -90,7 +100,25 @@ document.addEventListener("DOMContentLoaded", () => {
   if (revealEls.length) {
     measureReveal();
     updateReveal();
-    window.addEventListener("scroll", requestReveal, { passive: true });
+
+    if (lenis) {
+      lenis.on("scroll", requestReveal);
+    } else {
+      window.addEventListener("scroll", requestReveal, { passive: true });
+    }
+
+    window.addEventListener("load", () => {
+      measureReveal();
+      requestReveal();
+    });
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        measureReveal();
+        requestReveal();
+      });
+    }
+
     window.addEventListener("resize", () => {
       measureReveal();
       requestReveal();
