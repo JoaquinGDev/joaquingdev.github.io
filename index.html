@@ -155,72 +155,54 @@
         <p class="section-subtitle" data-i18n="projects_subtitle">Hacé clic en cualquier proyecto para ver detalles, arquitectura y multimedia</p>
       </div>
 
-      <div class="projects-grid">
-        <article class="project-card" data-project="gps" data-reveal="up">
+      <div class="projects-rows">
+        <article class="project-row project-card proj-gps" data-project="gps" data-reveal="up">
           <div class="project-media">
-            <canvas id="canvas-gps" width="400" height="200"></canvas>
+            <canvas id="canvas-gps" width="640" height="320"></canvas>
             <button type="button" class="demo-trigger" id="btn-reroute" data-i18n="btn_reroute">Nueva Ruta</button>
           </div>
           <div class="project-body">
+            <span class="project-kind" data-i18n="proj_1_kind">Algoritmos y Grafos · C++</span>
             <h4 data-i18n="proj_1_title">SIGLOR — Sistema Inteligente de Gestión Logística y Optimización de Rutas</h4>
-            <p data-i18n="proj_1_desc">Motor de cálculo de rutas óptimas implementado en C++ mediante nodos, grafos ponderados y el algoritmo de Dijkstra para entornos visualmente ultraligeros.</p>
-            <div class="tag-list">
-              <span class="tag">C++</span>
-              <span class="tag">Graphs</span>
-              <span class="tag">Dijkstra</span>
-              <span class="tag">Data Structures</span>
-            </div>
-            <div class="project-card-footer">
-              <button type="button" class="open-detail-link" data-i18n="view_details">Ver detalles →</button>
-              <a href="https://github.com/JoaquinGDev/SIGLOR" target="_blank" rel="noopener noreferrer" class="repo-icon-link" aria-label="Código fuente en GitHub">GitHub ↗</a>
+            <p class="project-desc" data-i18n="proj_1_desc">Motor de cálculo de rutas óptimas implementado en C++ mediante nodos, grafos ponderados y el algoritmo de Dijkstra para entornos visualmente ultraligeros.</p>
+            <p class="project-stack"><b>C++</b> · Grafos · Dijkstra · Binary DB · Data Structures</p>
+            <div class="project-actions">
+              <button type="button" class="btn-proj-solid open-detail-link" data-i18n="view_details">Ver detalles →</button>
+              <a href="https://github.com/JoaquinGDev/SIGLOR" target="_blank" rel="noopener noreferrer" class="btn-proj-ghost" aria-label="Código fuente en GitHub">GitHub ↗</a>
             </div>
           </div>
         </article>
 
-        <article class="project-card" data-project="store" data-reveal="up">
+        <article class="project-row project-card proj-store" data-project="store" data-reveal="up">
           <div class="project-media">
-            <canvas id="canvas-store" width="400" height="200"></canvas>
+            <canvas id="canvas-store" width="640" height="320"></canvas>
             <button type="button" class="demo-trigger" id="btn-query-id" data-i18n="btn_query_id">Consultar ID</button>
           </div>
           <div class="project-body">
+            <span class="project-kind" data-i18n="proj_2_kind">Sistemas y Persistencia · C</span>
             <h4 data-i18n="proj_2_title">Gestor Comercial e Inventario en C</h4>
-            <p data-i18n="proj_2_desc">Sistema integral de administración de tienda creado desde cero en C para control de stock, precios e indexación por ID con base de datos estructurada propia.</p>
-            <div class="tag-list">
-              <span class="tag">C</span>
-              <span class="tag">Binary DB</span>
-              <span class="tag">Indexing</span>
-              <span class="tag">Memory</span>
-            </div>
-            <div class="project-card-footer">
-              <button type="button" class="open-detail-link" data-i18n="view_details">Ver detalles →</button>
-              <a href="https://github.com/JoaquinGDev/Gestion-de-inventario-en-C" target="_blank" rel="noopener noreferrer" class="repo-icon-link" aria-label="Código fuente en GitHub">GitHub ↗</a>
+            <p class="project-desc" data-i18n="proj_2_desc">Sistema integral de administración de tienda creado desde cero en C para control de stock, precios e indexación por ID con base de datos estructurada propia.</p>
+            <p class="project-stack"><b>C</b> · Binary DB · ID Indexing · File Streams · Memory</p>
+            <div class="project-actions">
+              <button type="button" class="btn-proj-solid open-detail-link" data-i18n="view_details">Ver detalles →</button>
+              <a href="https://github.com/JoaquinGDev/Gestion-de-inventario-en-C" target="_blank" rel="noopener noreferrer" class="btn-proj-ghost" aria-label="Código fuente en GitHub">GitHub ↗</a>
             </div>
           </div>
         </article>
 
-        <article class="project-card" data-project="midi" data-reveal="up">
+        <article class="project-row project-card proj-midi" data-project="midi" data-reveal="up">
           <div class="project-media">
-            <canvas id="canvas-midi" width="400" height="200"></canvas>
+            <canvas id="canvas-midi" width="640" height="320"></canvas>
             <button type="button" class="demo-trigger" id="btn-scene" data-i18n="btn_scene">Cambiar Escena</button>
           </div>
           <div class="project-body">
+            <span class="project-kind" data-i18n="proj_3_kind">Hardware + Desktop · ESP32 &amp; Electron</span>
             <h4 data-i18n="proj_3_title">Hub Controlador de Audio MIDI e Iluminación IP</h4>
-            <p data-i18n="proj_3_desc">Ecosistema hardware-software con firmware C++ en ESP32 sobre redes IP locales, gestionado desde una app de escritorio en HTML/CSS/JS, Node.js y Electron.</p>
-            <div class="tag-list">
-              <span class="tag">ESP32</span>
-              <span class="tag">C++</span>
-              <span class="tag">IP Networking</span>
-              <span class="tag">Node.js</span>
-              <span class="tag">Electron</span>
-              <span class="tag">HTML</span>
-              <span class="tag">CSS</span>
-              <span class="tag">JavaScript</span>
-              <span class="tag">JSON</span>
-              <span class="tag">MIDI</span>
-            </div>
-            <div class="project-card-footer">
-              <button type="button" class="open-detail-link" data-i18n="view_details">Ver detalles →</button>
-              <a href="https://github.com/JoaquinGDev/Controlador-Master-Hub" target="_blank" rel="noopener noreferrer" class="repo-icon-link" aria-label="Código fuente en GitHub">GitHub ↗</a>
+            <p class="project-desc" data-i18n="proj_3_desc">Ecosistema hardware-software con firmware C++ en ESP32 sobre redes IP locales, gestionado desde una app de escritorio en HTML/CSS/JS, Node.js y Electron.</p>
+            <p class="project-stack"><b>ESP32</b> · C++ · IP Networking · Node.js · Electron · MIDI / OSC</p>
+            <div class="project-actions">
+              <button type="button" class="btn-proj-solid open-detail-link" data-i18n="view_details">Ver detalles →</button>
+              <a href="https://github.com/JoaquinGDev/Controlador-Master-Hub" target="_blank" rel="noopener noreferrer" class="btn-proj-ghost" aria-label="Código fuente en GitHub">GitHub ↗</a>
             </div>
           </div>
         </article>

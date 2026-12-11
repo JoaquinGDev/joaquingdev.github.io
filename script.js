@@ -130,10 +130,13 @@ document.addEventListener("DOMContentLoaded", () => {
       btn_query_id: "Consultar ID",
       btn_scene: "Cambiar Escena",
       view_details: "Ver detalles →",
+      proj_1_kind: "Algoritmos y Grafos · C++",
       proj_1_title: "SIGLOR — Sistema Inteligente de Gestión Logística y Optimización de Rutas",
       proj_1_desc: "Motor de cálculo de rutas óptimas implementado en C++ mediante nodos, grafos ponderados y el algoritmo de Dijkstra para entornos visualmente ultraligeros.",
+      proj_2_kind: "Sistemas y Persistencia · C",
       proj_2_title: "Gestor Comercial e Inventario en C",
       proj_2_desc: "Sistema integral de administración de tienda creado desde cero en C para control de stock, precios e indexación por ID con base de datos estructurada propia.",
+      proj_3_kind: "Hardware + Desktop · ESP32 & Electron",
       proj_3_title: "Hub Controlador de Audio MIDI e Iluminación IP",
       proj_3_desc: "Ecosistema hardware-software con firmware C++ en ESP32 sobre redes IP locales, gestionado desde una app de escritorio en HTML/CSS/JS, Node.js y Electron.",
       contact_title: "Contacto",
@@ -187,10 +190,13 @@ document.addEventListener("DOMContentLoaded", () => {
       btn_query_id: "Query ID",
       btn_scene: "Switch Scene",
       view_details: "View details →",
+      proj_1_kind: "Algorithms & Graphs · C++",
       proj_1_title: "SIGLOR — Intelligent Logistics Management & Route Optimization System",
       proj_1_desc: "Optimal route calculation engine implemented in C++ using nodes, weighted graphs, and Dijkstra's algorithm for visually ultra-lightweight environments.",
+      proj_2_kind: "Systems & Persistence · C",
       proj_2_title: "Commercial Store & Inventory Manager in C",
       proj_2_desc: "Comprehensive store management system built from scratch in C for stock control, pricing, and ID indexing with its own structured database.",
+      proj_3_kind: "Hardware + Desktop · ESP32 & Electron",
       proj_3_title: "MIDI Audio & IP Lighting Controller Hub",
       proj_3_desc: "Hardware-software ecosystem with C++ firmware on ESP32 over local IP networks, managed from an HTML/CSS/JS, Node.js, and Electron desktop app.",
       contact_title: "Contact",
@@ -677,6 +683,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function renderGpsOnContext(ctx, width, height, detailed) {
     const scaleX = width / 400;
     const scaleY = height / 200;
+    const scale = Math.min(scaleX, scaleY);
     const chosen = cachedRoutes[routeVariant % cachedRoutes.length] || { path: [startNodeIdx, endNodeIdx], cost: 12 };
     const currentPath = chosen.path;
 
@@ -687,13 +694,14 @@ document.addEventListener("DOMContentLoaded", () => {
     if (detailed) {
       ctx.strokeStyle = "rgba(48, 156, 213, 0.06)";
       ctx.lineWidth = 1;
-      for (let gx = 20; gx < width; gx += 28) {
+      const gridStep = Math.round(28 * scale);
+      for (let gx = gridStep; gx < width; gx += gridStep) {
         ctx.beginPath();
         ctx.moveTo(gx, 0);
         ctx.lineTo(gx, height);
         ctx.stroke();
       }
-      for (let gy = 20; gy < height; gy += 28) {
+      for (let gy = gridStep; gy < height; gy += gridStep) {
         ctx.beginPath();
         ctx.moveTo(0, gy);
         ctx.lineTo(width, gy);
@@ -708,7 +716,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const by = nodes[b].y * scaleY;
 
       ctx.strokeStyle = "rgba(148, 163, 184, 0.24)";
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 2 * scale;
       ctx.beginPath();
       ctx.moveTo(ax, ay);
       ctx.lineTo(bx, by);
@@ -718,15 +726,15 @@ document.addEventListener("DOMContentLoaded", () => {
         const mx = (ax + bx) / 2;
         const my = (ay + by) / 2;
         ctx.fillStyle = "#0b1020";
-        ctx.fillRect(mx - 10, my - 8, 20, 14);
+        ctx.fillRect(mx - 12 * scale, my - 9 * scale, 24 * scale, 16 * scale);
         ctx.fillStyle = "#64748b";
-        ctx.font = "10px 'JetBrains Mono', monospace";
-        ctx.fillText(`${w}k`, mx - 7, my + 2);
+        ctx.font = `${Math.round(10 * scale)}px 'JetBrains Mono', monospace`;
+        ctx.fillText(`${w}k`, mx - 8 * scale, my + 3 * scale);
       }
     });
 
     ctx.strokeStyle = "#309cd5";
-    ctx.lineWidth = detailed ? 4 : 3.5;
+    ctx.lineWidth = (detailed ? 4 : 3.5) * scale;
     ctx.beginPath();
     currentPath.forEach((nodeIdx, i) => {
       const n = nodes[nodeIdx];
@@ -747,7 +755,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       ctx.fillStyle = "#fefefe";
       ctx.beginPath();
-      ctx.arc(px, py, detailed ? 4.5 : 3.5, 0, Math.PI * 2);
+      ctx.arc(px, py, (detailed ? 4.5 : 3.5) * scale, 0, Math.PI * 2);
       ctx.fill();
     }
 
@@ -756,7 +764,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const ny = n.y * scaleY;
       const isStart = idx === startNodeIdx;
       const isEnd = idx === endNodeIdx;
-      const radius = isStart || isEnd ? (detailed ? 8 : 6) : (detailed ? 6 : 4.5);
+      const radius = (isStart || isEnd ? (detailed ? 8 : 6) : (detailed ? 6 : 4.5)) * scale;
 
       ctx.beginPath();
       ctx.arc(nx, ny, radius, 0, Math.PI * 2);
@@ -768,20 +776,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (detailed) {
         ctx.fillStyle = "#cbd5e1";
-        ctx.font = "10px 'JetBrains Mono', monospace";
-        ctx.fillText(n.id, nx - 7, ny - 11);
+        ctx.font = `${Math.round(10 * scale)}px 'JetBrains Mono', monospace`;
+        ctx.fillText(n.id, nx - 7 * scale, ny - 11 * scale);
       }
     });
 
     ctx.fillStyle = "#94a3b8";
-    ctx.font = "11px 'JetBrains Mono', monospace";
+    ctx.font = `${Math.round(11 * scale)}px 'JetBrains Mono', monospace`;
     const routeLabel = currentPath.map((i) => nodes[i].id).join("→");
     ctx.fillText(
       detailed
         ? `SIGLOR :: ${routeLabel} | COST: ${chosen.cost}.0 km`
         : `SIGLOR :: DIJKSTRA: ${chosen.cost}.0 km`,
-      14,
-      22
+      16 * scale,
+      24 * scale
     );
   }
 
@@ -828,25 +836,26 @@ document.addEventListener("DOMContentLoaded", () => {
   function renderStoreOnContext(ctx, width, height) {
     const scaleX = width / 400;
     const scaleY = height / 200;
+    const scale = Math.min(scaleX, scaleY);
 
     ctx.clearRect(0, 0, width, height);
     ctx.fillStyle = "#0b1020";
     ctx.fillRect(0, 0, width, height);
 
-    ctx.fillStyle = "#309cd5";
-    ctx.font = "bold 11px 'JetBrains Mono', monospace";
-    ctx.fillText("C_STORE_DB :: BINARY_INDEX", 16, 24);
+    ctx.fillStyle = "#f2a93b";
+    ctx.font = `bold ${Math.round(11 * scale)}px 'JetBrains Mono', monospace`;
+    ctx.fillText("C_STORE_DB :: BINARY_INDEX", 16 * scaleX, 24 * scaleY);
 
     records.forEach((r, idx) => {
-      const y = (46 + idx * 32) * scaleY;
+      const y = (52 + idx * 32) * scaleY;
       if (idx === selectedRec) {
-        ctx.fillStyle = "rgba(48, 156, 213, 0.16)";
+        ctx.fillStyle = "rgba(242, 169, 59, 0.16)";
         ctx.fillRect(12 * scaleX, y - 14 * scaleY, 376 * scaleX, 24 * scaleY);
         ctx.fillStyle = "#fefefe";
       } else {
         ctx.fillStyle = "#94a3b8";
       }
-      ctx.font = "11px 'JetBrains Mono', monospace";
+      ctx.font = `${Math.round(11 * scale)}px 'JetBrains Mono', monospace`;
       ctx.fillText(`${r.id}  ${r.item.padEnd(13, " ")} [${String(r.stock).padStart(2, "0")}] ${r.price}`, 18 * scaleX, y);
     });
   }
@@ -882,6 +891,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function renderMidiOnContext(ctx, width, height) {
     const scaleX = width / 400;
     const scaleY = height / 200;
+    const scale = Math.min(scaleX, scaleY);
     const scene = scenes[sceneIdx];
 
     ctx.clearRect(0, 0, width, height);
@@ -889,8 +899,8 @@ document.addEventListener("DOMContentLoaded", () => {
     ctx.fillRect(0, 0, width, height);
 
     ctx.fillStyle = "#94a3b8";
-    ctx.font = "11px 'JetBrains Mono', monospace";
-    ctx.fillText(`IP 192.168.1.50  →  ${scene.name}`, 14, 22);
+    ctx.font = `${Math.round(11 * scale)}px 'JetBrains Mono', monospace`;
+    ctx.fillText(`IP 192.168.1.50  →  ${scene.name}`, 16 * scaleX, 24 * scaleY);
 
     const boxes = [
       { x: 24,  y: 78,  w: 94, h: 48, label: "ELECTRON\nNODE.JS" },
@@ -901,7 +911,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ];
 
     ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 2 * scale;
     ctx.beginPath();
     ctx.moveTo(118 * scaleX, 102 * scaleY);
     ctx.lineTo(152 * scaleX, 102 * scaleY);
@@ -916,12 +926,12 @@ document.addEventListener("DOMContentLoaded", () => {
     boxes.forEach((b) => {
       ctx.fillStyle = "#151a2a";
       ctx.strokeStyle = scene.color;
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 1.5 * scale;
       ctx.fillRect(b.x * scaleX, b.y * scaleY, b.w * scaleX, b.h * scaleY);
       ctx.strokeRect(b.x * scaleX, b.y * scaleY, b.w * scaleX, b.h * scaleY);
 
       ctx.fillStyle = "#fefefe";
-      ctx.font = "10px 'JetBrains Mono', monospace";
+      ctx.font = `${Math.round(10 * scale)}px 'JetBrains Mono', monospace`;
       const lines = b.label.split("\n");
       lines.forEach((line, idx) => {
         const offsetY = lines.length === 1 ? 20 : 21 + idx * 14;
@@ -936,7 +946,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const t = cycle / 0.45;
       const dotX = (118 + t * 34) * scaleX;
       ctx.beginPath();
-      ctx.arc(dotX, 102 * scaleY, 4.2, 0, Math.PI * 2);
+      ctx.arc(dotX, 102 * scaleY, 4.2 * scale, 0, Math.PI * 2);
       ctx.fill();
     } else {
       const t = (cycle - 0.45) / 0.55;
@@ -945,7 +955,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const dotX = (242 + t * 36) * scaleX;
         const dotY = (102 + (ty - 102) * t) * scaleY;
         ctx.beginPath();
-        ctx.arc(dotX, dotY, 3.6, 0, Math.PI * 2);
+        ctx.arc(dotX, dotY, 3.6 * scale, 0, Math.PI * 2);
         ctx.fill();
       });
     }
@@ -1172,7 +1182,7 @@ document.addEventListener("DOMContentLoaded", () => {
     gpsLoopActive = true;
 
     if (activeModalProject === null) {
-      renderGpsOnContext(gpsCtx, gpsCanvas.width, gpsCanvas.height, false);
+      renderGpsOnContext(gpsCtx, gpsCanvas.width, gpsCanvas.height, true);
     } else if (activeModalProject === "gps") {
       renderGpsOnContext(modalCtx, modalCanvas.width, modalCanvas.height, true);
     }
