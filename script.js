@@ -66,6 +66,7 @@ document.addEventListener("DOMContentLoaded", () => {
     revealTicking = false;
     const vh = window.innerHeight;
     const scrollY = window.scrollY;
+    const enterDistance = Math.min(165, vh * 0.18);
 
     revealEls.forEach((el) => {
       let p;
@@ -73,7 +74,7 @@ document.addEventListener("DOMContentLoaded", () => {
         p = 1 - clamp01(scrollY / (el._layoutTop + el._layoutHeight));
       } else {
         const top = el._layoutTop - scrollY;
-        p = smoothstep(clamp01((vh - top) / (vh * 0.42)));
+        p = smoothstep(clamp01((vh - top) / enterDistance));
       }
       el.style.setProperty("--reveal", p.toFixed(3));
     });
